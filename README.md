@@ -14,6 +14,31 @@ IceCube, LVK), TNS and the alert brokers.
                                          Arcsecond's alert history
 ```
 
+## Install
+
+The plugin is not in NINA's plugin manager yet: it installs by hand. It needs NINA 3.2 or 3.3, on Windows.
+
+1. **Get the plugin.** Download `Arcsecond.NINA.Plugin-<version>.zip` from this repository's
+   [Releases](https://github.com/arcsecond-io/astro-messengers-nina-plugin/releases) page. Before
+   extracting it, right-click the zip → *Properties* → tick *Unblock* → *OK*: Windows otherwise blocks a
+   downloaded DLL and NINA does not load it.
+   *No release yet, or you want the latest code?* Build it with the
+   [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
+   ```bash
+   dotnet publish src/Arcsecond.NINA.Plugin -c Release -f net8.0-windows -o out
+   ```
+   The plugin is the single file `out\Arcsecond.NINA.Plugin.dll`.
+2. **Close NINA.**
+3. **Put it in NINA's plugin folder.** Open `%LOCALAPPDATA%\NINA\Plugins\` in Explorer, then the folder
+   named after your NINA version (the one that holds your other plugins, such as `3.0.0`). Create a
+   folder `Astro Messengers` there, and extract the zip (or copy the DLL) into it.
+4. **Start NINA.** *Options → Plugins → Arcsecond Transient Alerts* should be listed. Sign in there.
+5. **Check the profile's site.** *Options → General → Astrometry*: latitude and longitude must be set,
+   or every event is declined (its altitude is unknown).
+
+To update, close NINA and replace the DLL. To remove the plugin, close NINA and delete the
+`Astro Messengers` folder; then remove the rig from your alerts on astro-messengers.io.
+
 ## How it works
 
 1. **Sign in** with your Arcsecond account (Options → Plugins → Arcsecond Transient Alerts). This NINA
