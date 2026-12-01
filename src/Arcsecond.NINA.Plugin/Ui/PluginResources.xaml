@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:wpf="clr-namespace:System.Windows.Controls;assembly=PresentationFramework"
+                    xmlns:ui="clr-namespace:Arcsecond.NINA.Plugin.Ui"
+                    xmlns:plugin="clr-namespace:Arcsecond.NINA.Plugin"
+                    xmlns:seq="clr-namespace:Arcsecond.NINA.Plugin.Sequencer"
+                    xmlns:nina="clr-namespace:NINA.View.Sequencer;assembly=NINA.Sequencer"
+                    xmlns:mini="clr-namespace:NINA.View.Sequencer.MiniSequencer;assembly=NINA.Sequencer">
+
+    <!-- Astro Messengers' colours (astro-messengers-front public/favicon.svg): navy ground, red spark. -->
+    <Color x:Key="ArcsecondNavyColor">#021250</Color>
+    <Color x:Key="ArcsecondRedColor">#FF3347</Color>
+    <SolidColorBrush x:Key="ArcsecondNavyBrush" Color="{StaticResource ArcsecondNavyColor}" />
+    <SolidColorBrush x:Key="ArcsecondRedBrush"  Color="{StaticResource ArcsecondRedColor}" />
+
+    <!-- The mark, 24×24: navy square, the "M" in white, the red spark and its rays. -->
+    <DrawingImage x:Key="ArcsecondLogo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="{StaticResource ArcsecondNavyBrush}">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,24,24" RadiusX="4.7" RadiusY="4.7" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M8.95,14.5 L22,4.5 L21,3.5 Z">
+                    <GeometryDrawing.Brush>
+                        <SolidColorBrush Color="{StaticResource ArcsecondRedColor}" Opacity="0.6" />
+                    </GeometryDrawing.Brush>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M3.1,18.9 L11.5,5.4 L11.5,18.9 M11.5,5.4 L15.2,12 Q16.2,13.9 17.2,12 L19.7,7.5 Q20.8,5.4 20.8,7.8 L20.8,18.9">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="White" Thickness="1.45" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="{StaticResource ArcsecondRedBrush}"
+                                 Geometry="M8.95,12.85 Q9.16,14.28 10.6,14.5 Q9.16,14.72 8.95,16.1 Q8.74,14.72 7.3,14.5 Q8.74,14.28 8.95,12.85 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <Style x:Key="ArcsecondSectionTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style x:Key="ArcsecondSection" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource ArcsecondRedBrush}" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+        <Setter Property="Padding" Value="12,6,8,8" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style x:Key="ArcsecondHint" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Opacity" Value="0.7" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+
+    <wpf:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <ui:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+
+    <!--
+        The options page is looked up as "<PluginName>_Options"; the plugin's Name is its
+        [AssemblyTitle("Arcsecond Transient Alerts")].
+    -->
+    <DataTemplate x:Key="Arcsecond Transient Alerts_Options" DataType="{x:Type plugin:ArcsecondPlugin}">
+        <ui:ArcsecondOptionsView DataContext="{Binding OptionsViewModel}" />
+    </DataTemplate>
+
+    <!-- A dock panel's view is looked up as "<full type name of its view model>_Dockable". -->
+    <DataTemplate x:Key="Arcsecond.NINA.Plugin.Ui.ArcsecondAlertsDockable_Dockable">
+        <ui:ArcsecondAlertsView />
+    </DataTemplate>
+
+    <!-- The trigger: its icon by the [ExportMetadata("Icon")] key, its view by DataType, its mini view by "<full type name>_Mini". -->
+    <GeometryGroup x:Key="Arcsecond_TransientSVG" FillRule="Nonzero">
+        <PathGeometry Figures="M9,6 Q9.9,11.1 15,12 Q9.9,12.9 9,18 Q8.1,12.9 3,12 Q8.1,11.1 9,6 Z" />
+        <PathGeometry Figures="M11.5,9.5 L21.5,2 L22.5,3.2 L12.5,10.6 Z" />
+        <PathGeometry Figures="M13,11 L22,6.5 L22.6,7.8 L13.4,11.9 Z" />
+    </GeometryGroup>
+
+    <DataTemplate DataType="{x:Type seq:TransientAlertTrigger}">
+        <nina:SequenceBlockView DataContext="{Binding}">
+            <nina:SequenceBlockView.SequenceItemContent>
+                <WrapPanel Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Template" />
+                    <ComboBox MinWidth="160" Margin="0,0,12,0" VerticalAlignment="Center"
+                              ItemsSource="{Binding TemplateNames}" SelectedItem="{Binding TemplateName, Mode=TwoWay}"
+                              ToolTip="The target template each transient is observed with: cloned, named after the event and pointed at it." />
+                    <CheckBox VerticalAlignment="Center" Margin="0,0,12,0" Content="Abort the current instruction"
+                              IsChecked="{Binding AbortCurrentInstruction, Mode=TwoWay}"
+                              ToolTip="Interrupt at once, skipping the instruction in progress (its exposure is lost), instead of before the next one." />
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Then" />
+                    <ComboBox MinWidth="120" Margin="0,0,12,0" VerticalAlignment="Center"
+                              ItemsSource="{Binding ReturnModes}" SelectedItem="{Binding ReturnMode, Mode=TwoWay}"
+                              ToolTip="SlewAndCenter: back to the interrupted target, plate-solved. Slew: back without solving. None: stay." />
+                    <CheckBox VerticalAlignment="Center" Content="Restart guiding"
+                              IsChecked="{Binding RestartGuiding, Mode=TwoWay}"
+                              ToolTip="If NINA was guiding when the alert interrupted it, start guiding again once back." />
+                </WrapPanel>
+            </nina:SequenceBlockView.SequenceItemContent>
+        </nina:SequenceBlockView>
+    </DataTemplate>
+    <DataTemplate x:Key="Arcsecond.NINA.Plugin.Sequencer.TransientAlertTrigger_Mini">
+        <mini:MiniTrigger />
+    </DataTemplate>
+</ResourceDictionary>
