@@ -1,7 +1,7 @@
 # Astro Messengers for N.I.N.A.
 
 [Astro-Messengers.io](https://astro-messengers.io) is a free service to study the transient sky, built on
-[Arcsecond.io](https://arcsecond.io). It follows GCN (Swift, Fermi, SVOM, Einstein Probe, IceCube, LVK),
+[Arcsecond.io](https://arcsecond.io). It follows GCN (SVOM, Fermi, Einstein Probe, IceCube, LVK),
 TNS and the alert brokers, and sends you the events that match your alerts.
 
 This NINA plugin turns your rig into a target-of-opportunity telescope for those alerts: when an event
