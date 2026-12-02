@@ -1,17 +1,20 @@
 # Astro Messengers for N.I.N.A.
 
-A NINA plugin that turns your rig into a target-of-opportunity telescope for the transients
-[Astro Messengers](https://astro-messengers.io) follows: GCN (Swift, Fermi, SVOM, Einstein Probe,
-IceCube, LVK), TNS and the alert brokers.
+[Astro-Messengers.io](https://astro-messengers.io) is a free service to study the transient sky, built on
+[Arcsecond.io](https://arcsecond.io). It follows GCN (Swift, Fermi, SVOM, Einstein Probe, IceCube, LVK),
+TNS and the alert brokers, and sends you the events that match your alerts.
+
+This NINA plugin turns your rig into a target-of-opportunity telescope for those alerts: when an event
+matches one, Astro-Messengers.io pushes it to NINA, which interrupts the sequence and observes it.
 
 ```
- event ──► Arcsecond feed ──► your alert's filter ──► "N.I.N.A." channel
-                                                          │  live stream (SSE), seconds
-                                                          ▼
-          NINA: Arcsecond trigger ──► interrupt ──► observe with your template ──► back to the target
-                                                          │
-                     received · started · done · declined ▼
-                                         Arcsecond's alert history
+ event ──► Astro-Messengers.io feed ──► your alert's filter ──► "N.I.N.A." channel
+                                                                   │  live stream (SSE), seconds
+                                                                   ▼
+          NINA: transient trigger ──► interrupt ──► observe with your template ──► back to the target
+                                                                   │
+                              received · started · done · declined ▼
+                                                 the alert's history on Astro-Messengers.io
 ```
 
 ## Install
@@ -37,39 +40,44 @@ The plugin is not in NINA's plugin manager yet: it installs by hand. It needs NI
    or every event is declined (its altitude is unknown).
 
 To update, close NINA and replace the DLL. To remove the plugin, close NINA and delete the
-`Astro Messengers` folder; then remove the rig from your alerts on astro-messengers.io.
+`Astro Messengers` folder; then remove the rig from your alerts on Astro-Messengers.io.
+
+In NINA, the plugin's options, trigger and panel still carry the Arcsecond name: *Arcsecond Transient
+Alerts*, *Arcsecond: observe transient alerts*, *Arcsecond alerts*.
 
 ## How it works
 
-1. **Sign in** with your Arcsecond account (Options → Plugins → Arcsecond Transient Alerts). This NINA
-   registers itself as a *rig* of your account and opens a live connection to Arcsecond.
-2. **Send an alert to it.** On astro-messengers.io, or in Night Studio's Transient Sky, edit an alert,
-   tick **N.I.N.A.**, pick the rig(s), and set a maximum age (how long Arcsecond keeps offering an
-   event the rig has not taken). This channel follows the webhook's plan (subscribers).
+1. **Sign in** with the account you use on Astro-Messengers.io, which is an Arcsecond.io account
+   (*Options → Plugins → Arcsecond Transient Alerts*). This NINA registers itself as a *rig* of your
+   account and opens a live connection.
+2. **Send an alert to it.** On Astro-Messengers.io (or in Night Studio's Transient Sky on Arcsecond.io),
+   edit an alert, tick **N.I.N.A.**, pick the rig(s), and set a maximum age (how long the rig keeps being
+   offered an event it has not taken). This channel follows the webhook's plan (subscribers).
 3. **Arm a sequence.** Drop the **Arcsecond: observe transient alerts** trigger on a container of your
    Advanced Sequence (the target area, or one target), and pick the target template a transient is
    observed with: say *Slew and center, 20 × 60 s L, no autofocus*.
-4. When an event passes the alert's filter, Arcsecond pushes it to the rig within seconds. The plugin
-   acknowledges it and judges it at your site, now:
+4. When an event passes the alert's filter, Astro-Messengers.io pushes it to the rig within seconds. The
+   plugin acknowledges it and judges it at your site, now:
    - above the **minimum altitude** (and the profile's custom horizon),
    - **error radius** below the limit (a Fermi GBM box will not be in your field),
    - **younger** than the maximum event age,
    - not retracted, not a test (unless allowed), not an update of an event already sent (unless allowed),
      not already observed.
-   A declined event says why, in Arcsecond's alert history and in the **Arcsecond alerts** panel.
+   A declined event says why, in the alert's history on Astro-Messengers.io and in the
+   **Arcsecond alerts** panel.
 5. An observable event **interrupts the sequence** before its next instruction, or at once when the
    trigger's *Abort the current instruction* is on (the exposure in progress is lost). The template is
    cloned, named after the event and pointed at its J2000 position, and run. Then the trigger brings the
    mount back to the interrupted target (*SlewAndCenter*, *Slew* or *None*), restarts guiding if NINA was
    guiding, and the sequence goes on.
-6. Arcsecond hears what happened: `started` while observing, `done` after (with the time it took, or
-   what stopped it).
+6. Astro-Messengers.io hears what happened: `started` while observing, `done` after (with the time it
+   took, or what stopped it).
 
 **Several alerts.** One transient is observed at a time. An alert that arrives while another is being
 observed is acknowledged and judged at once, then waits; it never interrupts the observation in
 progress, even with *Abort the current instruction* on. When the observation ends, the trigger takes the
 waiting alerts in arrival order, judging each again just before (the sky turned, the event aged), and
-returns to the interrupted target only after the last one. Another Arcsecond trigger higher in the
+returns to the interrupted target only after the last one. Another transient trigger higher in the
 sequence does not interrupt a transient either. A second alert for an event already observed is
 declined, unless it is an update and *Observe updates* is on.
 
@@ -86,8 +94,8 @@ the trigger starts before the event gets too old or the alert's maximum age pass
 
 ## Privacy
 
-You sign in with your Arcsecond account; the password is never stored. The refresh token is encrypted
-with Windows DPAPI (current user); the access token stays in memory. Every request carries
+You sign in with your Arcsecond.io account; the password is never stored. The refresh token is
+encrypted with Windows DPAPI (current user); the access token stays in memory. Every request carries
 `X-Arcsecond-Client: nina-plugin`, so the plugin has its own server-side session. The plugin sends the
 rig's name, plugin and NINA versions, and what it did with each alert: nothing about your images,
 profile or settings.
@@ -95,7 +103,8 @@ profile or settings.
 ## The protocol
 
 [docs/CONTRACT.md](docs/CONTRACT.md): the rig routes, the `nina` channel, the stream and its frames,
-and the acknowledgements, as arcsecond-back (messengers app) implements them.
+and the acknowledgements, as the Arcsecond.io backend behind Astro-Messengers.io (its messengers app)
+implements them.
 
 ## Build
 
