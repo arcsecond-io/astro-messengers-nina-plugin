@@ -104,8 +104,8 @@ public sealed class AstroMessengersAlertsDockable : DockableVM {
         if (inbox is null || stream is null) return;
         IsConnected = stream.State == StreamState.Connected;
         Connection = stream.State switch {
-            StreamState.Off       => "Not receiving alerts: turned off in Options → Plugins → Astro-Messengers.io Alerts.",
-            StreamState.SignedOut => "Not receiving alerts: sign in in Options → Plugins → Astro-Messengers.io Alerts.",
+            StreamState.Off       => "Not receiving alerts: turned off in Plugins → Installed → Astro-Messengers.io Alerts.",
+            StreamState.SignedOut => "Not receiving alerts: sign in in Plugins → Installed → Astro-Messengers.io Alerts.",
             _                     => stream.StatusText,
         };
         Alerts.Clear();

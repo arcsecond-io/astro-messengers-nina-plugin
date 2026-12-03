@@ -81,27 +81,32 @@
     <DataTemplate DataType="{x:Type seq:TransientAlertTrigger}">
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
-                <WrapPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Template" />
-                    <ComboBox MinWidth="160" Margin="0,0,12,0" VerticalAlignment="Center"
-                              ItemsSource="{Binding TemplateNames}" SelectedItem="{Binding TemplateName, Mode=TwoWay}"
-                              ToolTip="The target template each transient is observed with: cloned, named after the event and pointed at it." />
-                    <!-- NINA draws a CheckBox as a bare ON/OFF switch, without its Content: the label sits beside it. -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center"
-                                ToolTip="Interrupt at once, skipping the instruction in progress (its exposure is lost), instead of before the next one.">
-                        <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Abort the current instruction" />
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding AbortCurrentInstruction, Mode=TwoWay}" />
-                    </StackPanel>
-                    <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Then" />
-                    <ComboBox MinWidth="120" Margin="0,0,12,0" VerticalAlignment="Center"
-                              ItemsSource="{Binding ReturnModes}" SelectedItem="{Binding ReturnMode, Mode=TwoWay}"
-                              ToolTip="SlewAndCenter: back to the interrupted target, plate-solved. Slew: back without solving. None: stay." />
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
-                                ToolTip="If NINA was guiding when the alert interrupted it, start guiding again once back.">
-                        <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Restart guiding" />
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding RestartGuiding, Mode=TwoWay}" />
-                    </StackPanel>
-                </WrapPanel>
+                <StackPanel>
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Template" />
+                        <ComboBox MinWidth="160" Margin="0,0,12,0" VerticalAlignment="Center"
+                                  ItemsSource="{Binding TemplateNames}" SelectedItem="{Binding TemplateName, Mode=TwoWay}"
+                                  ToolTip="The target template each transient is observed with, from your User templates or NINA's defaults. Only templates that take exposures are listed." />
+                        <!-- NINA draws a CheckBox as a bare ON/OFF switch, without its Content: the label sits beside it. -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center"
+                                    ToolTip="Interrupt at once, skipping the instruction in progress (its exposure is lost), instead of before the next one.">
+                            <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Abort the current instruction" />
+                            <CheckBox VerticalAlignment="Center" IsChecked="{Binding AbortCurrentInstruction, Mode=TwoWay}" />
+                        </StackPanel>
+                        <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Then" />
+                        <ComboBox MinWidth="120" Margin="0,0,12,0" VerticalAlignment="Center"
+                                  ItemsSource="{Binding ReturnModes}" SelectedItem="{Binding ReturnMode, Mode=TwoWay}"
+                                  ToolTip="SlewAndCenter: back to the interrupted target, plate-solved. Slew: back without solving. None: stay." />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                    ToolTip="If NINA was guiding when the alert interrupted it, start guiding again once back.">
+                            <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="Restart guiding" />
+                            <CheckBox VerticalAlignment="Center" IsChecked="{Binding RestartGuiding, Mode=TwoWay}" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <!-- The trigger never sets exposures or filters: say what the chosen template will do. -->
+                    <TextBlock Margin="0,4,0,0" Opacity="0.7" TextWrapping="Wrap" Text="{Binding TemplateDescription}"
+                               ToolTip="For each event, the trigger copies this template, names it after the event, points it at the event's position and runs it inside the running sequence. Its exposures, filters and counts are the template's: edit the template (Sequencer, Templates tab) to change them." />
+                </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>
     </DataTemplate>

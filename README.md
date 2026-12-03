@@ -32,11 +32,12 @@ The plugin is not in NINA's plugin manager yet: it installs by hand. It needs NI
    ```
    The plugin is the single file `out\AstroMessengers.NINA.Plugin.dll`.
 2. **Close NINA.**
-3. **Put it in NINA's plugin folder.** Open `%LOCALAPPDATA%\NINA\Plugins\` in Explorer, then the folder
-   named after your NINA version (the one that holds your other plugins, such as `3.0.0`). Create a
-   folder `Astro Messengers` there, and extract the zip (or copy the DLL) into it.
-4. **Start NINA.** *Options → Plugins → Astro-Messengers.io Alerts* should be listed. Sign in there,
-   or create a free account from its *Create one* button.
+3. **Put it in NINA's plugin folder.** Open `%LOCALAPPDATA%\NINA\Plugins\3.0.0\` in Explorer: it is
+   `3.0.0` for every NINA 3.x, 3.3 and its nightlies included (it holds your other plugins). Create a
+   folder `Astro Messengers` there, and extract the zip (or copy the DLL) into it. Coming from the
+   `0.1.0` test release? Delete the old `Arcsecond.NINA.Plugin.dll` from that folder first.
+4. **Start NINA.** *Plugins* (in the left bar, below *Options*) → *Installed* → *Astro-Messengers.io
+   Alerts* should be listed. Sign in there, or create a free account from its *Create one* button.
 5. **Check the profile's site.** *Options → General → Astrometry*: latitude and longitude must be set,
    or every event is declined (its altitude is unknown).
 
@@ -48,15 +49,17 @@ in the *Astro-Messengers.io* category) and *Astro-Messengers.io alerts* (the doc
 
 ## How it works
 
-1. **Sign in** with your Astro-Messengers.io account (*Options → Plugins → Astro-Messengers.io Alerts*);
+1. **Sign in** with your Astro-Messengers.io account (*Plugins → Installed → Astro-Messengers.io Alerts*);
    if you have an Arcsecond.io account already, it is the same one. Until then the page shows the
    sign-in form only. This NINA registers itself as a *rig* of your account and opens a live
    connection.
 2. **Send an alert to it.** On Astro-Messengers.io, edit an alert, tick **N.I.N.A.**, pick the rig(s),
-   and set a maximum age (how long the rig keeps being offered an event it has not taken). This channel follows the webhook's plan (subscribers).
+   and set a maximum age (how long the rig keeps being offered an event it has not taken). This
+   channel follows the webhook's plan (subscribers).
 3. **Arm a sequence.** Drop the **Observe transient alerts** trigger on a container of your
    Advanced Sequence (the target area, or one target), and pick the target template a transient is
-   observed with: say *Slew and center, 20 × 60 s L, no autofocus*.
+   observed with (see [the template](#the-template-a-transient-is-observed-with) below). The line under
+   the picker says what each transient will get, for instance *Slew and center · 20×60 s L*.
 4. When an event passes the alert's filter, Astro-Messengers.io pushes it to the rig within seconds. The
    plugin acknowledges it and judges it at your site, now:
    - above the **minimum altitude** (and the profile's custom horizon),
@@ -84,6 +87,26 @@ declined, unless it is an update and *Observe updates* is on.
 
 An observable alert that arrives while no armed sequence runs waits, and is observed if a sequence with
 the trigger starts before the event gets too old or the alert's maximum age passes.
+
+## The template a transient is observed with
+
+The trigger sets no exposure time, filter or count: the **template** does. For each event it copies the
+template you picked, names the copy after the event, points it at the event's J2000 position and runs it
+right there, inside the sequence that is running. There is nothing to insert by hand.
+
+Any *target* template that takes at least one exposure can be picked: NINA's default *Basic Sequence
+Target* (its slew, center and rotate, autofocus, guiding and 20×300 s), or one of your own. NINA's empty
+*Deep Sky Object Instruction Set* is not offered: it would observe nothing.
+
+To make one for transients, in NINA's advanced **Sequencer**:
+
+1. Add a **Deep Sky Object Instruction Set** (*Instructions* tab), with no coordinates: the trigger sets
+   them.
+2. Put in it what a transient needs, for instance **Slew and center**, then a **Smart Exposure** (filter
+   L, 60 s, 20 exposures). Short exposures on a fresh event rarely need autofocus; leave guiding out too,
+   the trigger's *Restart guiding* resumes it for the interrupted target.
+3. Drag it onto the *Templates* tab, where it says *Drop sequence instructions here*: NINA saves it
+   under *User templates*, and it appears in the trigger's *Template* list.
 
 ## Settings
 

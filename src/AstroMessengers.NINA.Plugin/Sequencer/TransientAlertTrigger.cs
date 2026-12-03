@@ -109,7 +109,7 @@ public sealed class TransientAlertTrigger : SequenceTrigger, IValidatable {
     [JsonProperty]
     public string? TemplateName {
         get => _templateName;
-        set { _templateName = value; RaisePropertyChanged(); Validate(); }
+        set { _templateName = value; RaisePropertyChanged(); RaisePropertyChanged(nameof(TemplateDescription)); Validate(); }
     }
 
     /// <summary>Interrupt at once, skipping the instruction in progress (the exposure is lost), instead of at the next one.</summary>
@@ -131,11 +131,33 @@ public sealed class TransientAlertTrigger : SequenceTrigger, IValidatable {
         set { _restartGuiding = value; RaisePropertyChanged(); }
     }
 
-    /// <summary>The user's target templates, by name, for the trigger's picker.</summary>
+    /// <summary>
+    /// The target templates, by name, for the trigger's picker: those that take at least one exposure.
+    /// NINA also lists its empty "Deep Sky Object Instruction Set", which would observe nothing. The
+    /// chosen one stays listed even if it no longer qualifies, so the picker can show it (and the issue).
+    /// </summary>
     public IReadOnlyList<string> TemplateNames {
         get {
-            try { return _sequenceMediator.GetDeepSkyObjectContainerTemplates().Select(t => t.Name).Distinct().OrderBy(n => n).ToList(); }
-            catch { return Array.Empty<string>(); }
+            try {
+                return _sequenceMediator.GetDeepSkyObjectContainerTemplates()
+                                        .Where(t => TemplateSummary.TakesExposures(t) || t.Name == TemplateName)
+                                        .Select(t => t.Name).Distinct().OrderBy(n => n).ToList();
+            } catch {
+                return Array.Empty<string>();
+            }
+        }
+    }
+
+    /// <summary>
+    /// What each transient gets, read from the chosen template ("Slew, center and rotate · 20×60 s L"):
+    /// the trigger only points a copy of it at the event, the template sets exposures and filters.
+    /// </summary>
+    public string TemplateDescription {
+        get {
+            var template = FindTemplate();
+            if (template is null) return "Exposures, filters and counts come from the template: edit or save your own in the Sequencer's Templates tab.";
+            var steps = TemplateSummary.Describe(template);
+            return string.IsNullOrEmpty(steps) ? "This template does nothing." : $"Each transient gets: {steps}.";
         }
     }
 
@@ -147,13 +169,16 @@ public sealed class TransientAlertTrigger : SequenceTrigger, IValidatable {
         var issues = new List<string>();
         if (string.IsNullOrWhiteSpace(TemplateName)) {
             issues.Add("Choose the target template the transients are observed with.");
-        } else if (FindTemplate() is null) {
+        } else if (FindTemplate() is not { } template) {
             issues.Add($"No target template named \"{TemplateName}\".");
+        } else if (!TemplateSummary.TakesExposures(template)) {
+            issues.Add($"The template \"{TemplateName}\" takes no exposure: add one (Smart Exposure, Take Exposure…) or choose another template.");
         }
         if (AstroMessengersRuntime.Api is { IsAuthenticated: false }) {
-            issues.Add("Sign in to Astro-Messengers.io in the plugin's options: no alert reaches this NINA until then.");
+            issues.Add("Sign in to Astro-Messengers.io in Plugins → Installed → Astro-Messengers.io Alerts: no alert reaches this NINA until then.");
         }
         Issues = issues;
+        RaisePropertyChanged(nameof(TemplateDescription));  // the template may have been edited since
         return issues.Count == 0;
     }
 

@@ -52,8 +52,9 @@ Submitting the manifest to the NINA plugin registry is manual.
 ## Trying it inside NINA (Windows)
 
 1. `dotnet publish src/AstroMessengers.NINA.Plugin -c Release -f net8.0-windows -o out/`
-2. Copy `out\AstroMessengers.NINA.Plugin.dll` into `%LOCALAPPDATA%\NINA\Plugins\<NINA version>\Astro Messengers\`.
-3. Start NINA, open **Options → Plugins → Astro-Messengers.io Alerts**, sign in. Against a local
+2. Copy `out\AstroMessengers.NINA.Plugin.dll` into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Astro Messengers\`
+   (`3.0.0` for every NINA 3.x).
+3. Start NINA, open **Plugins → Installed → Astro-Messengers.io Alerts**, sign in. Against a local
    arcsecond-back, set `"server_url"` in `%LOCALAPPDATA%\NINA\PluginData\AstroMessengers\account.json`.
 4. In an alert's editor, tick N.I.N.A. and this rig; **Send a test** sends the latest matching event
    (declined unless *Observe test alerts* is on).
