@@ -1,5 +1,5 @@
 {
-  "Name": "Arcsecond Transient Alerts",
+  "Name": "Astro-Messengers.io Alerts",
   "Identifier": "97D3A484-F3F6-4A40-B26E-35A3141B5A89",
   "Version": {
     "Major": "0",
@@ -7,15 +7,14 @@
     "Patch": "0",
     "Build": "0"
   },
-  "Author": "Cédric Foellmi / Arcsecond",
+  "Author": "4Pi Technologies / Cédric Foellmi",
   "Homepage": "https://astro-messengers.io",
   "Repository": "https://github.com/arcsecond-io/astro-messengers-nina-plugin",
   "License": "MPL-2.0",
   "LicenseURL": "https://www.mozilla.org/en-US/MPL/2.0/",
   "ChangelogURL": "https://github.com/arcsecond-io/astro-messengers-nina-plugin/releases",
   "Tags": [
-    "Arcsecond",
-    "Astro Messengers",
+    "Astro-Messengers.io",
     "Transients",
     "Alerts",
     "GRB",
@@ -32,12 +31,12 @@
     "Build": "0"
   },
   "Descriptions": {
-    "ShortDescription": "Interrupts N.I.N.A. to observe the transients your Astro Messengers alerts catch: GRBs, gravitational-wave counterparts, supernovae, neutrinos.",
-    "LongDescription": "Turns N.I.N.A. into a target-of-opportunity rig for the transients Astro Messengers (https://astro-messengers.io) follows: GCN (Swift, Fermi, SVOM, Einstein Probe, IceCube, LVK), TNS and the alert brokers. Works with NINA 3.2 and 3.3.\n\nSign in with your Arcsecond account: this NINA registers itself as a rig. On astro-messengers.io (or Night Studio's Transient Sky), choose it as a destination of any of your alerts. Whenever an event passes that alert's filter, Arcsecond pushes it to this NINA over a live connection, within seconds.\n\nPut the \"Arcsecond: observe transient alerts\" trigger on your sequence. When an alert arrives and the event can be observed from your site - above your minimum altitude, with an error box small enough, recent enough - the trigger interrupts the sequence at the next instruction (or at once, aborting the current exposure, if you want), builds a target at the event's coordinates from one of your own target templates, runs it, then returns to the interrupted target and resumes guiding. Arcsecond's alert history shows what each rig did with each event.\n\nPrivacy: you sign in with your Arcsecond account; the password is never stored. The session token is stored encrypted with Windows DPAPI. The plugin sends nothing about your images, profile or settings: only the rig's name and versions, and what it did with each alert.",
+    "ShortDescription": "Interrupts N.I.N.A. to observe the transients your Astro-Messengers.io alerts catch: GRBs, gravitational-wave counterparts, supernovae, neutrinos.",
+    "LongDescription": "Turns N.I.N.A. into a target-of-opportunity rig for the transients Astro-Messengers.io (https://astro-messengers.io) follows: GCN (SVOM, Fermi, Einstein Probe, IceCube, LVK), TNS and the alert brokers. Works with NINA 3.2 and 3.3.\n\nSign in with your Astro-Messengers.io account (free; if you have an Arcsecond.io account already, it is the same one): this NINA registers itself as a rig. On astro-messengers.io, choose it as a destination of any of your alerts. Whenever an event passes that alert's filter, it is pushed to this NINA over a live connection, within seconds.\n\nPut the \"Observe transient alerts\" trigger on your sequence. When an alert arrives and the event can be observed from your site - above your minimum altitude, with an error box small enough, recent enough - the trigger interrupts the sequence at the next instruction (or at once, aborting the current exposure, if you want), builds a target at the event's coordinates from one of your own target templates, runs it, then returns to the interrupted target and resumes guiding. The alert's history on astro-messengers.io shows what each rig did with each event.\n\nPrivacy: you sign in with your Astro-Messengers.io account; the password is never stored. The session token is stored encrypted with Windows DPAPI. The plugin sends nothing about your images, profile or settings: only the rig's name and versions, and what it did with each alert.",
     "FeaturedImageURL": "https://raw.githubusercontent.com/arcsecond-io/astro-messengers-nina-plugin/main/assets/nina-plugin-featured.png"
   },
   "Installer": {
-    "URL": "https://github.com/arcsecond-io/astro-messengers-nina-plugin/releases/download/v__VERSION__/Arcsecond.NINA.Plugin-__VERSION__.zip",
+    "URL": "https://github.com/arcsecond-io/astro-messengers-nina-plugin/releases/download/v__VERSION__/AstroMessengers.NINA.Plugin-__VERSION__.zip",
     "Checksum": "__SHA256__",
     "ChecksumType": "SHA256",
     "Type": "ARCHIVE"

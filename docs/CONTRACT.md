@@ -8,7 +8,7 @@ what it did with it. Everything below lives in the `messengers` app (cloud
 only) and on `api.arcsecond.io`.
 
 All requests carry `Authorization: Bearer <access JWT>` and
-`X-Arcsecond-Client: nina-plugin` (`accounts/jwt_tokens.py`,
+`X-Astro-Messengers-Client: nina-plugin` (`accounts/jwt_tokens.py`,
 `NINA_PLUGIN_JWT_CLIENT_TYPE`). Sign-in is the usual `POST /auth/token/`,
 `POST /auth/token/refresh/`, `POST /auth/logout/`.
 

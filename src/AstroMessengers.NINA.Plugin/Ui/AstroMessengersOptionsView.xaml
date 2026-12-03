@@ -1,0 +1,145 @@
+<UserControl x:Class="AstroMessengers.NINA.Plugin.Ui.AstroMessengersOptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="700">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="12">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+
+            <!-- Header -->
+            <Border Background="{StaticResource AstroMessengersNavyBrush}" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                <DockPanel>
+                    <Image DockPanel.Dock="Left" Source="{StaticResource AstroMessengersLogo}" Width="44" Height="44"
+                           VerticalAlignment="Top" Margin="0,0,14,0" />
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" HorizontalAlignment="Right">
+                        <TextBlock Foreground="White" Opacity="0.6" HorizontalAlignment="Right" Text="{Binding VersionLabel, Mode=OneWay}" />
+                        <TextBlock HorizontalAlignment="Right" Margin="0,4,0,0">
+                            <Hyperlink Command="{Binding OpenAstroMessengersCommand}" Foreground="{StaticResource AstroMessengersRedBrush}">astro-messengers.io</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Foreground="White" FontSize="20" FontWeight="SemiBold" Text="Astro-Messengers.io Alerts" />
+                        <TextBlock Foreground="White" Opacity="0.85" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Text="Your Astro-Messengers.io alerts, straight to this NINA. When an event passes one of your filters, it arrives here within seconds; the &quot;Observe transient alerts&quot; trigger interrupts your sequence to observe it, then goes back to what it was doing." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Account. Nothing works without one, so the rest stays hidden until signed in. -->
+            <Border Style="{StaticResource AstroMessengersSection}">
+                <StackPanel>
+                    <StackPanel Visibility="{Binding IsSignedIn, Converter={StaticResource InverseBooleanToVisibilityConverter}, FallbackValue=Visible}"
+                                MaxWidth="420" HorizontalAlignment="Left">
+                        <TextBlock Style="{StaticResource AstroMessengersSectionTitle}" Text="Sign in to Astro-Messengers.io" />
+                        <TextBlock Style="{StaticResource AstroMessengersHint}" Margin="0,0,0,8"
+                                   Text="Alerts reach this NINA through your Astro-Messengers.io account: sign in to set up this rig." />
+                        <TextBlock Text="Email or username" />
+                        <TextBox Text="{Binding UsernameEntry, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Margin="0,6,0,0" Text="Password" />
+                        <PasswordBox x:Name="PasswordBoxControl" PasswordChanged="PasswordBoxControl_PasswordChanged" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Command="{Binding SignInCommand}" IsDefault="True" Padding="12,2">
+                                <TextBlock Foreground="{DynamicResource ButtonForegroundBrush}" Text="Sign in" />
+                            </Button>
+                            <TextBlock VerticalAlignment="Center" Margin="14,0,6,0" Opacity="0.7" Text="No account yet?" />
+                            <Button Command="{Binding OpenRegisterCommand}" Padding="12,2">
+                                <TextBlock Foreground="{DynamicResource ButtonForegroundBrush}" Text="Create one" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource AstroMessengersHint}" Margin="0,8,0,0"
+                                   Text="It is free. If you have an Arcsecond.io account already, the Astro-Messengers.io one is the same." />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding IsSignedIn, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                        <TextBlock Style="{StaticResource AstroMessengersSectionTitle}" Text="Astro-Messengers.io account" />
+                        <DockPanel MaxWidth="460" HorizontalAlignment="Left">
+                            <Button DockPanel.Dock="Right" Command="{Binding SignOutCommand}" Padding="12,2" Margin="12,0,0,0">
+                                <TextBlock Foreground="{DynamicResource ButtonForegroundBrush}" Text="Sign out" />
+                            </Button>
+                            <TextBlock VerticalAlignment="Center">
+                                <Run Text="Signed in as " />
+                                <Run FontWeight="Bold" Text="{Binding SignedInAs, Mode=OneWay}" />
+                            </TextBlock>
+                        </DockPanel>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource AstroMessengersHint}" Foreground="{StaticResource AstroMessengersRedBrush}" Opacity="1"
+                               Text="{Binding AuthStatus}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding IsSignedIn, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <!-- The rig -->
+                <Border Style="{StaticResource AstroMessengersSection}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AstroMessengersSectionTitle}" Text="This rig" />
+                        <DockPanel MaxWidth="460" HorizontalAlignment="Left">
+                            <Button DockPanel.Dock="Right" Command="{Binding RenameRigCommand}" Padding="10,0" Margin="6,0,0,0">
+                                <TextBlock Foreground="{DynamicResource ButtonForegroundBrush}" Text="Rename" />
+                            </Button>
+                            <TextBox MinWidth="260" Text="{Binding RigName, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="How the alert editors name this NINA." />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource AstroMessengersHint}" Text="{Binding RigStatus}" />
+                        <!-- NINA draws a CheckBox as a bare ON/OFF switch, without its Content: the label sits beside it. -->
+                        <DockPanel Margin="0,10,0,0"
+                                   ToolTip="Keep the live connection open. Off, this rig shows offline and its alerts wait on the server until they expire.">
+                            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="{Binding ReceiveAlerts, Mode=TwoWay}" />
+                            <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" Text="Receive alerts" />
+                        </DockPanel>
+                        <DockPanel Margin="0,8,0,0" MaxWidth="560" HorizontalAlignment="Left">
+                            <Button DockPanel.Dock="Right" Command="{Binding ReconnectCommand}" Padding="10,0" Margin="12,0,0,0" VerticalAlignment="Top">
+                                <TextBlock Foreground="{DynamicResource ButtonForegroundBrush}" Text="Reconnect" />
+                            </Button>
+                            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding ConnectionStatus}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Limits -->
+                <Border Style="{StaticResource AstroMessengersSection}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AstroMessengersSectionTitle}" Text="Which events interrupt the sequence" />
+                        <TextBlock Style="{StaticResource AstroMessengersHint}" Margin="0,0,0,8" Text="{Binding SiteStatus}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,2,10,2" Text="Minimum altitude" />
+                            <TextBox   Grid.Row="0" Grid.Column="1" Margin="0,2" Text="{Binding MinAltitudeDegrees, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Margin="6,2" Text="degrees, now, at this site" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,2,10,2" Text="Maximum error radius" />
+                            <TextBox   Grid.Row="1" Grid.Column="1" Margin="0,2" Text="{Binding MaxErrorRadiusArcmin, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Margin="6,2" Text="arcminutes: a larger error box would not be in your field" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,2,10,2" Text="Maximum event age" />
+                            <TextBox   Grid.Row="2" Grid.Column="1" Margin="0,2" Text="{Binding MaxEventAgeMinutes, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" Margin="6,2" Text="minutes since the event's trigger time" />
+                        </Grid>
+                        <DockPanel Margin="0,10,0,0">
+                            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="{Binding UseCustomHorizon, Mode=TwoWay}" />
+                            <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"
+                                       Text="Below the profile's custom horizon counts as not observable" />
+                        </DockPanel>
+                        <DockPanel Margin="0,6,0,0">
+                            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="{Binding ObserveUpdates, Mode=TwoWay}" />
+                            <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"
+                                       Text="Observe updates (a better position, a new classification) of an event already sent" />
+                        </DockPanel>
+                        <DockPanel Margin="0,6,0,0">
+                            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="{Binding ObserveTests, Mode=TwoWay}" />
+                            <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"
+                                       Text="Observe test alerts (&quot;Send a test&quot; in the alert editors)" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource AstroMessengersHint}" Margin="0,8,0,0"
+                                   Text="Which template is used, whether the current exposure is aborted, and what happens after are set on the trigger, in the sequence." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

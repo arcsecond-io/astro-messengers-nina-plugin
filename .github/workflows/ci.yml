@@ -26,11 +26,11 @@ jobs:
       # NINA's assemblies come from its NuGet packages (NINA.Plugin): 3.2 for the
       # shipped net8.0-windows build, 3.3 for the net10.0-windows check build.
       - name: Restore
-        run: dotnet restore Arcsecond.NINA.Plugin.sln
+        run: dotnet restore AstroMessengers.NINA.Plugin.sln
 
       - name: Build & test (NINA 3.2 and 3.3)
         run: |
-          dotnet test tests/Arcsecond.NINA.Plugin.Tests/Arcsecond.NINA.Plugin.Tests.csproj `
+          dotnet test tests/AstroMessengers.NINA.Plugin.Tests/AstroMessengers.NINA.Plugin.Tests.csproj `
             --configuration Release `
             --logger "trx;LogFilePrefix=test-results" `
             --collect:"XPlat Code Coverage"
@@ -41,8 +41,8 @@ jobs:
       - name: Binary compatibility with NINA 3.3
         run: |
           dotnet run --project tools/NinaCompatCheck -c Release -- `
-            src/Arcsecond.NINA.Plugin/bin/Release/net8.0-windows/Arcsecond.NINA.Plugin.dll `
-            tests/Arcsecond.NINA.Plugin.Tests/bin/Release/net10.0-windows
+            src/AstroMessengers.NINA.Plugin/bin/Release/net8.0-windows/AstroMessengers.NINA.Plugin.dll `
+            tests/AstroMessengers.NINA.Plugin.Tests/bin/Release/net10.0-windows
 
       - name: Upload test results
         if: always()
