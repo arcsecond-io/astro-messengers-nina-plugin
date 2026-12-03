@@ -1,16 +1,25 @@
 using AstroMessengers.NINA.Plugin.Sequencer;
 using FluentAssertions;
+using Moq;
+using NINA.Equipment.Interfaces.Mediator;
+using NINA.Profile.Interfaces;
 using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.SequenceItem.Imaging;
 using NINA.Sequencer.SequenceItem.Utility;
+using NINA.WPF.Base.Interfaces.Mediator;
+using NINA.WPF.Base.Interfaces.ViewModel;
 using NUnit.Framework;
 
 namespace AstroMessengers.NINA.Plugin.Tests;
 
 public class TemplateSummaryTests {
+    // Take Exposure reads the profile in its constructor: recursive mocks answer for every service.
+    private static T Service<T>() where T : class => new Mock<T> { DefaultValue = DefaultValue.Mock }.Object;
+
     private static TakeExposure Exposure(double seconds) =>
-        new(null!, null!, null!, null!, null!) { ExposureTime = seconds };
+        new(Service<IProfileService>(), Service<ICameraMediator>(), Service<IImagingMediator>(),
+            Service<IImageSaveMediator>(), Service<IImageHistoryVM>()) { ExposureTime = seconds };
 
     [Test]
     public void An_empty_target_container_takes_no_exposure() {
